@@ -12,15 +12,6 @@ import 'printer/futuristic_printer.dart';
 import 'printer/flog_printer.dart';
 import 'printer/minimal_printer.dart';
 
-/// Controls when the in-app [FLogOverlay] is shown.
-enum FLogTrigger {
-  /// Shake the device to open the overlay.
-  shake,
-
-  /// The overlay is disabled entirely.
-  none,
-}
-
 /// The central singleton for `flutter_log_interceptor`.
 ///
 /// Initialise once in `main()`:
@@ -85,8 +76,6 @@ class FLog {
   ///   be exported via [exportAsJson] / [exportAsText].
   /// - [maxStoredLogs] — maximum records held in memory. Ignored when
   ///   [persistLogs] is `false`.
-  /// - [overlayTrigger] — controls the in-app overlay. Currently only
-  ///   [FLogTrigger.shake] and [FLogTrigger.none] are supported.
   static void init({
     FLogLevel minLevel = FLogLevel.debug,
     FLogTheme theme = FLogTheme.minimal,
@@ -95,7 +84,6 @@ class FLog {
     bool autoLogErrors = true,
     bool persistLogs = false,
     int maxStoredLogs = 500,
-    FLogTrigger overlayTrigger = FLogTrigger.shake,
     bool boxedLogs = false,
     bool showFloatingButton = false,
   }) {
@@ -139,6 +127,7 @@ class FLog {
     }
 
     if (autoLogPerformance) {
+      WidgetsFlutterBinding.ensureInitialized();
       SchedulerBinding.instance.addTimingsCallback((timings) {
         for (final timing in timings) {
           final ms = timing.totalSpan.inMilliseconds;

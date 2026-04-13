@@ -12,6 +12,8 @@ void main() {
     maxStoredLogs: 500,
     boxedLogs: true,
     showFloatingButton: true,
+    autoLogPerformance: true,
+    
   );
 
   runApp(const MyApp());

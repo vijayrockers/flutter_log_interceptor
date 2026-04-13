@@ -50,7 +50,6 @@ library;
 export 'src/flog.dart'
     show
         FLog,
-        FLogTrigger,
         FLogNavigatorObserver,
         FLogGoRouterObserver,
         logD,

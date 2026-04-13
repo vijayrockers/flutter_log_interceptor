@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart'; // Clipboard
 
 import 'flog.dart';
 import 'flog_level.dart';
@@ -104,13 +104,9 @@ class _FLogOverlayState extends State<FLogOverlay> {
   bool _panelVisible = false;
   Offset _fabPosition = const Offset(-1, -1);
 
-  static const MethodChannel _channel =
-      MethodChannel('flutter_log_interceptor/shake');
-
   @override
   void initState() {
     super.initState();
-    _listenForShake();
     // Insert the FAB into the real Navigator Overlay so it floats above
     // everything and has proper widget ancestors (Overlay, Directionality…).
     if (kDebugMode && FLog.showFloatingButton) {
@@ -120,12 +116,6 @@ class _FLogOverlayState extends State<FLogOverlay> {
         Overlay.of(context).insert(_fabEntry!);
       });
     }
-  }
-
-  void _listenForShake() {
-    _channel.setMethodCallHandler((call) async {
-      if (call.method == 'onShake' && kDebugMode) show();
-    });
   }
 
   /// Programmatically opens the overlay panel.

@@ -316,15 +316,6 @@ ValueListenableBuilder<int>(
 
 ---
 
-## Roadmap
-
-See [ROADMAP.md](ROADMAP.md) for the full plan.
-
-- **v0.2.0** — shake-to-open overlay, log persistence across hot restarts, share sheet
-- **v0.3.0** — VS Code extension + WebSocket log streaming
-
----
-
 ## License
 
 MIT
