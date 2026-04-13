@@ -1,0 +1,85 @@
+# ── Flutter / Dart ─────────────────────────────────────────────────────────────
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+
+# Generated files
+*.g.dart
+*.freezed.dart
+*.mocks.dart
+
+# Build output
+build/
+*.dill
+
+# Coverage
+coverage/
+lcov.info
+
+# ── FVM ────────────────────────────────────────────────────────────────────────
+# FVM version symlink — never commit the symlink
+# .fvmrc and .fvm/fvm_config.json ARE committed so editors and CI
+# know which Flutter version to use.
+
+# ── IDE / Editor ───────────────────────────────────────────────────────────────
+# VS Code (keep shared settings; ignore personal/generated)
+.vscode/
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/settings.json
+
+# IntelliJ / Android Studio
+.idea/
+*.iml
+*.ipr
+*.iws
+.gradle/
+
+# Xcode
+xcuserdata/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# ── OS ─────────────────────────────────────────────────────────────────────────
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+
+# ── Dart pub ───────────────────────────────────────────────────────────────────
+.pub-cache/
+.pub/
+
+# pubspec.lock is intentionally NOT ignored for packages
+# (commit it to get reproducible CI; consumers don't care since
+# pub always resolves fresh for library dependencies)
+
+# ── Test output ────────────────────────────────────────────────────────────────
+test/coverage/
+
+# ── Claude Code ────────────────────────────────────────────────────────────────
+.claude/
+
+# ── Misc ───────────────────────────────────────────────────────────────────────
+*.log
+*.env
+.env.*
+!.env.example
+
+# FVM Version Cache
+.fvm/

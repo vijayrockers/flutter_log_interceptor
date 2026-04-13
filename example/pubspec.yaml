@@ -1,0 +1,24 @@
+name: flutter_log_interceptor_example
+description: Example app demonstrating flutter_log_interceptor.
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: '>=3.10.0'
+
+dependencies:
+  dio: '>=5.0.0 <6.0.0'
+  flutter:
+    sdk: flutter
+  flutter_log_interceptor:
+    path: ../
+  http: '>=1.0.0 <2.0.0'
+
+flutter:
+  uses-material-design: true
+
+dev_dependencies:
+  flutter_lints: '>=3.0.0'
+  flutter_test:
+    sdk: flutter
