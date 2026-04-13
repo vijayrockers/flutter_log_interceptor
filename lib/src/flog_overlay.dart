@@ -6,6 +6,64 @@ import 'flog.dart';
 import 'flog_level.dart';
 import 'flog_record.dart';
 
+// ── Overlay theme ─────────────────────────────────────────────────────────────
+
+class _OverlayTheme {
+  final Color panelBg;
+  final Color tileBg;
+  final Color sectionBg;
+  final Color chipBg;
+  final Color handle;
+  final Color divider;
+  final Color primaryText;
+  final Color secondaryText;
+  final Color mutedText;
+  final Color border;
+  final bool isDark;
+
+  const _OverlayTheme._({
+    required this.panelBg,
+    required this.tileBg,
+    required this.sectionBg,
+    required this.chipBg,
+    required this.handle,
+    required this.divider,
+    required this.primaryText,
+    required this.secondaryText,
+    required this.mutedText,
+    required this.border,
+    required this.isDark,
+  });
+
+  factory _OverlayTheme.dark() => const _OverlayTheme._(
+        panelBg: Color(0xFF1A1A2E),
+        tileBg: Color(0xFF0F0F1E),
+        sectionBg: Color(0xFF0A0A18),
+        chipBg: Color(0xFF2A2A3E),
+        handle: Colors.white24,
+        divider: Colors.white12,
+        primaryText: Colors.white,
+        secondaryText: Colors.white70,
+        mutedText: Colors.white38,
+        border: Colors.white12,
+        isDark: true,
+      );
+
+  factory _OverlayTheme.light() => const _OverlayTheme._(
+        panelBg: Color(0xFFF5F5F5),
+        tileBg: Color(0xFFFFFFFF),
+        sectionBg: Color(0xFFEEEEEE),
+        chipBg: Color(0xFFE0E0E0),
+        handle: Colors.black26,
+        divider: Colors.black12,
+        primaryText: Colors.black87,
+        secondaryText: Colors.black54,
+        mutedText: Colors.black38,
+        border: Colors.black12,
+        isDark: false,
+      );
+}
+
 /// The in-app log overlay widget.
 ///
 /// Add it once near the root of your widget tree (e.g. inside a [Stack] in
@@ -134,12 +192,9 @@ class _FLogOverlayState extends State<FLogOverlay> {
   }
 
   Widget _buildPanelEntry(BuildContext context) {
-    return IconTheme(
-      data: const IconThemeData(color: Colors.white70),
-      child: Material(
-        color: Colors.transparent,
-        child: _FLogPanel(onClose: hide),
-      ),
+    return Material(
+      color: Colors.transparent,
+      child: _FLogPanel(onClose: hide),
     );
   }
 }
@@ -154,6 +209,9 @@ class _FLogOverlayState extends State<FLogOverlay> {
 class _FLogPanel extends StatefulWidget {
   final VoidCallback onClose;
   const _FLogPanel({required this.onClose});
+
+  /// Persists the user's light/dark choice across panel open/close cycles.
+  static bool _darkMode = true;
 
   @override
   State<_FLogPanel> createState() => _FLogPanelState();
@@ -196,6 +254,7 @@ class _FLogPanelState extends State<_FLogPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final t = _FLogPanel._darkMode ? _OverlayTheme.dark() : _OverlayTheme.light();
     return Stack(
       children: [
         // Scrim — tap outside the sheet to close.
@@ -211,18 +270,19 @@ class _FLogPanelState extends State<_FLogPanel> {
             onTap: () {}, // absorb taps so the scrim doesn't catch them
             child: Container(
               height: MediaQuery.of(context).size.height * 0.65,
-              decoration: const BoxDecoration(
-                color: Color(0xFF1A1A2E),
-                borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+              decoration: BoxDecoration(
+                color: t.panelBg,
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(16)),
               ),
               child: Column(
                 children: [
-                  _buildHandle(),
-                  _buildToolbar(context),
-                  _buildFilterBar(),
-                  _buildSearchField(),
-                  const Divider(color: Colors.white12, height: 1),
-                  Expanded(child: _buildLogList()),
+                  _buildHandle(t),
+                  _buildToolbar(context, t),
+                  _buildFilterBar(t),
+                  _buildSearchField(t),
+                  Divider(color: t.divider, height: 1),
+                  Expanded(child: _buildLogList(t)),
                 ],
               ),
             ),
@@ -232,24 +292,24 @@ class _FLogPanelState extends State<_FLogPanel> {
     );
   }
 
-  Widget _buildHandle() => Container(
+  Widget _buildHandle(_OverlayTheme t) => Container(
         margin: const EdgeInsets.only(top: 8, bottom: 4),
         width: 40,
         height: 4,
         decoration: BoxDecoration(
-          color: Colors.white24,
+          color: t.handle,
           borderRadius: BorderRadius.circular(2),
         ),
       );
 
-  Widget _buildToolbar(BuildContext context) => Padding(
+  Widget _buildToolbar(BuildContext context, _OverlayTheme t) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         child: Row(
           children: [
-            const Text(
+            Text(
               'FLog',
               style: TextStyle(
-                color: Colors.white,
+                color: t.primaryText,
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
               ),
@@ -265,29 +325,37 @@ class _FLogPanelState extends State<_FLogPanel> {
                   );
                 }
               },
-              icon: const Icon(Icons.copy, size: 16, color: Colors.white70),
-              label: const Text('Copy all',
-                  style: TextStyle(color: Colors.white70, fontSize: 12)),
+              icon: Icon(Icons.copy, size: 16, color: t.secondaryText),
+              label: Text('Copy all',
+                  style: TextStyle(color: t.secondaryText, fontSize: 12)),
             ),
             TextButton.icon(
               onPressed: () {
                 FLog.clearHistory();
                 setState(() {});
               },
-              icon: const Icon(Icons.delete_outline,
-                  size: 16, color: Colors.white70),
-              label: const Text('Clear',
-                  style: TextStyle(color: Colors.white70, fontSize: 12)),
+              icon: Icon(Icons.delete_outline, size: 16, color: t.secondaryText),
+              label: Text('Clear',
+                  style: TextStyle(color: t.secondaryText, fontSize: 12)),
             ),
             IconButton(
-              icon: const Icon(Icons.close, color: Colors.white54, size: 20),
+              icon: Icon(
+                t.isDark ? Icons.light_mode : Icons.dark_mode,
+                color: t.secondaryText,
+                size: 20,
+              ),
+              onPressed: () =>
+                  setState(() => _FLogPanel._darkMode = !_FLogPanel._darkMode),
+            ),
+            IconButton(
+              icon: Icon(Icons.close, color: t.secondaryText, size: 20),
               onPressed: widget.onClose,
             ),
           ],
         ),
       );
 
-  Widget _buildFilterBar() {
+  Widget _buildFilterBar(_OverlayTheme t) {
     const levels = <FLogLevel?>[
       null,
       FLogLevel.debug,
@@ -310,11 +378,11 @@ class _FLogPanelState extends State<_FLogPanel> {
               label: Text(labels[i],
                   style: TextStyle(
                     fontSize: 11,
-                    color: selected ? Colors.black : Colors.white70,
+                    color: selected ? Colors.black : t.secondaryText,
                   )),
               selected: selected,
               onSelected: (_) => setState(() => _filterLevel = levels[i]),
-              backgroundColor: const Color(0xFF2A2A3E),
+              backgroundColor: t.chipBg,
               selectedColor: _levelChipColor(levels[i]),
               checkmarkColor: Colors.black,
               padding: EdgeInsets.zero,
@@ -325,36 +393,36 @@ class _FLogPanelState extends State<_FLogPanel> {
     );
   }
 
-  Widget _buildSearchField() => Padding(
+  Widget _buildSearchField(_OverlayTheme t) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         child: TextField(
           controller: _searchController,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
-          decoration: const InputDecoration(
+          style: TextStyle(color: t.primaryText, fontSize: 13),
+          decoration: InputDecoration(
             hintText: 'Search logs…',
-            hintStyle: TextStyle(color: Colors.white38),
-            prefixIcon: Icon(Icons.search, color: Colors.white38, size: 18),
+            hintStyle: TextStyle(color: t.mutedText),
+            prefixIcon: Icon(Icons.search, color: t.mutedText, size: 18),
             border: OutlineInputBorder(
-                borderSide: BorderSide(color: Colors.white12)),
+                borderSide: BorderSide(color: t.border)),
             enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: Colors.white12)),
-            focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: t.border)),
+            focusedBorder: const OutlineInputBorder(
                 borderSide: BorderSide(color: Colors.blueAccent)),
             isDense: true,
-            contentPadding: EdgeInsets.symmetric(vertical: 8),
+            contentPadding: const EdgeInsets.symmetric(vertical: 8),
           ),
           onChanged: (_) => setState(() {}),
         ),
       );
 
-  Widget _buildLogList() {
+  Widget _buildLogList(_OverlayTheme t) {
     final records = _filtered;
     final query = _searchController.text;
     if (records.isEmpty) {
       return Center(
         child: Text(
           query.isEmpty ? 'No logs' : 'No results for "$query"',
-          style: const TextStyle(color: Colors.white38),
+          style: TextStyle(color: t.mutedText),
         ),
       );
     }
@@ -362,7 +430,8 @@ class _FLogPanelState extends State<_FLogPanel> {
       reverse: true,
       padding: const EdgeInsets.symmetric(vertical: 4),
       itemCount: records.length,
-      itemBuilder: (_, i) => _LogTile(record: records[records.length - 1 - i]),
+      itemBuilder: (_, i) =>
+          _LogTile(record: records[records.length - 1 - i], theme: t),
     );
   }
 
@@ -379,7 +448,7 @@ class _FLogPanelState extends State<_FLogPanel> {
       case FLogLevel.http:
         return Colors.purple.shade300;
       default:
-        return Colors.white54;
+        return Colors.grey.shade400;
     }
   }
 }
@@ -391,8 +460,9 @@ class _FLogPanelState extends State<_FLogPanel> {
 /// anywhere on the tile) to reveal the full content in a monospace block.
 class _LogTile extends StatefulWidget {
   final FLogRecord record;
+  final _OverlayTheme theme;
 
-  const _LogTile({required this.record});
+  const _LogTile({required this.record, required this.theme});
 
   @override
   State<_LogTile> createState() => _LogTileState();
@@ -404,6 +474,7 @@ class _LogTileState extends State<_LogTile> {
   // ── helpers ─────────────────────────────────────────────────────────
 
   FLogRecord get r => widget.record;
+  _OverlayTheme get t => widget.theme;
 
   bool get _hasExpandable =>
       r.stackTrace != null ||
@@ -424,23 +495,44 @@ class _LogTileState extends State<_LogTile> {
   }
 
   Color _msgColor(FLogLevel level) {
-    switch (level) {
-      case FLogLevel.debug:
-        return const Color(0xFFAFD7FF);
-      case FLogLevel.info:
-        return const Color(0xFFAFFFD7);
-      case FLogLevel.warn:
-        return const Color(0xFFFFD7AF);
-      case FLogLevel.error:
-        return const Color(0xFFFFAFAF);
-      case FLogLevel.fatal:
-        return const Color(0xFFFF8080);
-      case FLogLevel.http:
-        return const Color(0xFFD7AFFF);
-      case FLogLevel.nav:
-        return const Color(0xFFAFFFD7);
-      case FLogLevel.perf:
-        return const Color(0xFFFFD7AF);
+    if (t.isDark) {
+      switch (level) {
+        case FLogLevel.debug:
+          return const Color(0xFFAFD7FF);
+        case FLogLevel.info:
+          return const Color(0xFFAFFFD7);
+        case FLogLevel.warn:
+          return const Color(0xFFFFD7AF);
+        case FLogLevel.error:
+          return const Color(0xFFFFAFAF);
+        case FLogLevel.fatal:
+          return const Color(0xFFFF8080);
+        case FLogLevel.http:
+          return const Color(0xFFD7AFFF);
+        case FLogLevel.nav:
+          return const Color(0xFFAFFFD7);
+        case FLogLevel.perf:
+          return const Color(0xFFFFD7AF);
+      }
+    } else {
+      switch (level) {
+        case FLogLevel.debug:
+          return const Color(0xFF1565C0); // dark blue
+        case FLogLevel.info:
+          return const Color(0xFF2E7D32); // dark green
+        case FLogLevel.warn:
+          return const Color(0xFFE65100); // dark orange
+        case FLogLevel.error:
+          return const Color(0xFFC62828); // dark red
+        case FLogLevel.fatal:
+          return const Color(0xFF7B0000); // very dark red
+        case FLogLevel.http:
+          return const Color(0xFF6A1B9A); // dark purple
+        case FLogLevel.nav:
+          return const Color(0xFF2E7D32); // dark green
+        case FLogLevel.perf:
+          return const Color(0xFFE65100); // dark orange
+      }
     }
   }
 
@@ -469,9 +561,9 @@ class _LogTileState extends State<_LogTile> {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: const Color(0xFF0F0F1E),
+          color: t.tileBg,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: Colors.white12),
+          border: Border.all(color: t.border),
           // Coloured left accent so it's obvious this tile is special.
           gradient: LinearGradient(
             colors: [accentColor.withAlpha(25), Colors.transparent],
@@ -553,11 +645,11 @@ class _LogTileState extends State<_LogTile> {
                 text: TextSpan(children: [
                   TextSpan(
                     text: '[${r.tag}] ',
-                    style: const TextStyle(color: Colors.white54, fontSize: 11),
+                    style: TextStyle(color: t.secondaryText, fontSize: 11),
                   ),
                   TextSpan(
                     text: _ts(r.timestamp),
-                    style: const TextStyle(color: Colors.white38, fontSize: 11),
+                    style: TextStyle(color: t.mutedText, fontSize: 11),
                   ),
                 ]),
               ),
@@ -587,6 +679,7 @@ class _LogTileState extends State<_LogTile> {
         label: 'MESSAGE',
         color: _msgColor(r.level),
         content: r.message,
+        theme: t,
       ));
     }
 
@@ -594,8 +687,9 @@ class _LogTileState extends State<_LogTile> {
     if (r.error != null) {
       sections.add(_section(
         label: 'ERROR',
-        color: const Color(0xFFFF8080),
+        color: t.isDark ? const Color(0xFFFF8080) : const Color(0xFFC62828),
         content: r.error.toString(),
+        theme: t,
       ));
     }
 
@@ -603,8 +697,9 @@ class _LogTileState extends State<_LogTile> {
     if (r.stackTrace != null) {
       sections.add(_section(
         label: 'STACK TRACE',
-        color: Colors.white54,
+        color: t.secondaryText,
         content: r.stackTrace.toString().trimRight(),
+        theme: t,
       ));
     }
 
@@ -612,8 +707,9 @@ class _LogTileState extends State<_LogTile> {
     if (r.data != null && r.data!.isNotEmpty) {
       sections.add(_section(
         label: 'DATA',
-        color: const Color(0xFFD7AFD7),
+        color: t.isDark ? const Color(0xFFD7AFD7) : const Color(0xFF6A1B9A),
         content: _prettyJson(r.data!),
+        theme: t,
       ));
     }
 
@@ -623,8 +719,9 @@ class _LogTileState extends State<_LogTile> {
       if (r.httpMethod != null) buf.writeln('Method : ${r.httpMethod}');
       if (r.httpUrl != null) buf.writeln('URL    : ${r.httpUrl}');
       if (r.httpStatus != null) buf.writeln('Status : ${r.httpStatus}');
-      if (r.httpDurationMs != null)
+      if (r.httpDurationMs != null) {
         buf.writeln('Time   : ${r.httpDurationMs} ms');
+      }
       if (r.httpSize != null) buf.writeln('Size   : ${r.httpSize}');
       if (r.httpBody != null && r.httpBody!.isNotEmpty) {
         buf.writeln('Body:');
@@ -634,8 +731,9 @@ class _LogTileState extends State<_LogTile> {
       if (detail.isNotEmpty) {
         sections.add(_section(
           label: 'HTTP',
-          color: const Color(0xFFD7AFFF),
+          color: t.isDark ? const Color(0xFFD7AFFF) : const Color(0xFF6A1B9A),
           content: detail,
+          theme: t,
         ));
       }
     }
@@ -651,6 +749,7 @@ class _LogTileState extends State<_LogTile> {
     required String label,
     required Color color,
     required String content,
+    required _OverlayTheme theme,
   }) {
     return Padding(
       padding: const EdgeInsets.only(top: 6),
@@ -673,15 +772,15 @@ class _LogTileState extends State<_LogTile> {
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.8)),
             ),
-            const Expanded(
-                child: Divider(color: Colors.white12, height: 12, indent: 6)),
+            Expanded(
+                child: Divider(color: theme.divider, height: 12, indent: 6)),
           ]),
           const SizedBox(height: 4),
           // Scrollable monospace content.
           Container(
             constraints: const BoxConstraints(maxHeight: 260),
             decoration: BoxDecoration(
-              color: const Color(0xFF0A0A18),
+              color: theme.sectionBg,
               borderRadius: BorderRadius.circular(4),
             ),
             child: SingleChildScrollView(
